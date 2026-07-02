@@ -1,0 +1,38 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: wcs
+      POSTGRES_PASSWORD: wcs
+      POSTGRES_DB: wcs_administrative_associate
+    ports:
+      - '5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ['CMD-SHELL', 'pg_isready -U wcs -d wcs_administrative_associate']
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    # env_file aporta secretos/valores por defecto (JWT_*, CORS_ORIGINS, etc.);
+    # los valores de `environment` siempre ganan sobre env_file y fijan lo que
+    # es específico del contenedor, para que un .env de desarrollo local (con
+    # NODE_ENV=development o CHROMIUM_PATH vacío) no rompa el runtime productivo.
+    env_file: .env
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgres://wcs:wcs@postgres:5432/wcs_administrative_associate
+      CHROMIUM_PATH: /usr/bin/chromium
+    ports:
+      - '3999:3999'
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+volumes:
+  pgdata:

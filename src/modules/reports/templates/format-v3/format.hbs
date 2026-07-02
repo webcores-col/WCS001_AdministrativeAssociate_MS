@@ -1,0 +1,1543 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+
+    <style>{{{bootstrapCss}}}</style>
+    <style>
+        body{
+            font-size: 10pt;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+        .bg-secondary{
+            background-color: #519872 !important;
+        }
+        .bg-gris {
+            background-color: rgb(182, 182, 182);
+        }
+        .item p{
+            padding: 0;
+            margin: 0;
+        }
+        p{
+            margin: 0;
+            padding: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row format text-center">
+            <div class="col-md-2 border border-dark">
+                <img src="{{logoDataUri}}" alt="Logo-cointramin" height="36">
+            </div>
+            <div class="col-md-8 border border-dark">
+                <span><strong>COOPERATIVA DE TRABAJADORES RELACIONADO CON LA MINERIA <br> COINTRAMIN</strong></span>
+            </div>
+            <div class="col-md-2 border border-dark">
+                <span><strong>FORMATO VERSION 3</strong></span>
+            </div>
+        </div>
+    <div class="row border border-dark my-1 text-center">
+        <div class="col-md-12">
+            <h6><strong>FORMULARIO DE VINCULACION - CONOCIMIENTO DEL CLIENTE Y ACTUALIZACION DE DATOS</strong></h6>
+        </div>
+    </div>
+    <div class="row my-1 text-center">
+        <div class="col-md-3 p-0">
+            <div class="item border border-dark">
+                <p class="bg-secondary border border-dark"><strong>Fecha de diligenciamiento</strong></p>
+                <p>{{dateCreated}}</p>
+            </div>
+        </div>
+        <div class="col-md-3 p-0">
+            <div class="item border border-dark">
+                <p class="bg-secondary border border-dark"><strong>No. identificación</strong></p>
+                <p>{{associate.number_identity}}</p>
+            </div>
+        </div>
+        <div class="col-md-3 p-0">
+            <div class="item border border-dark">
+                <p class="bg-secondary border border-dark"><strong>Lugar del diligenciamiento</strong></p>
+                <p>{{location}}</p>
+            </div>
+        </div>
+        <div class="col-md-3 p-0">
+            <div class="item border border-dark">
+                <p class="bg-secondary border border-dark"><strong>Tpo de diligencia</strong></p>
+                <p>{{typeFormat}}</p>
+            </div>
+        </div>
+    </div>
+
+        <!--BLOQUE DE VINCULACION-->
+        <div class="row mt-3 pb-2 text-center border border-dark pb-0">
+            <div class="col-md-12">
+                <div class="row bg-secondary">
+                    <div class="col-md-12">
+                        <h6><strong>1. VINCULACION ESTATUTARIO</strong></h6>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <p class="text-justify" style="font-size: 8pt;">
+                            Yo. <strong><span class="border-bottom border-dark">{{associate.names}} {{associate.surname_1}} {{associate.surname_2}}</span></strong>, identificación como aparece a pie de mi firma, 
+                            con la presente solicito se me admita como Asociado(a) de la Cooperativa de Trabajadores Relacionados con la Minera "COOINTRAMIN", 
+                            NIT: 824.002.846-2 y expreso que cumplo con los requisitos para ser asociado y que conozco y me someto a sus Estatutos y Reglamentos. 
+                            Declaro que mi vinculo estatutario esta dado por se empleado de la empres Drummond Ltd desde el dia <strong><span class="border-bottom border-dark">{{jobInformations.bonding_date}}</span></strong> 
+                            en el cargo de <strong><span class="border-bottom border-dark">{{jobInformations.modelTypeJob.concept}}</span></strong> y expresamente autorizo al pagador y/o al departamento de nomina de <strong><span class="border-bottom border-dark">{{jobInformations.modelBusiness.concept}}</span></strong>
+                            descontar de mi salario, primas legales y/o extralegales, vacaciones, bonificaciones, prestaciones sociales e indegnizaciones como empleado de esta empresa, 
+                            la sumas correspondientes por concepto de cuotas de aportes, ahorro, credito o cualquier otra obligación que adquiera con "COINTRAMIN". Las anteriores sumas podran ser 
+                            modificadas sin previo aviso cuando por asi lo resolviere el Consejo de Administración y la Asamblea de "CONTRAMIN"; de conformidad con los estatutos de la Cooperativa 
+                            Conozco y/o me someto a los Estatutos Y Reglamentos de la COOPERATIVA COINTRAMIN me comprometo a recibir por lo menos 20 horas basicas de Educación a Cooperativa anualmente.
+                        </p>
+                        <p class="mb-0">
+                            APORTES ODRINARIOS: <span class="border-bottom border-dark mr-5"><strong>${{onMoney contributions.ordinary_contribution}}</strong></span>
+                            CUOTA DE ADMISION: <span class="border-bottom border-dark"><strong>${{onMoney contributions.admission_fee}}</strong></span> (10 % SMMLV)
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <!--BLOQUE DE DATOS PERSONALES-->
+        <div class="row mt-3 pb-2 text-center border border-dark" style="text-transform:uppercase;">
+            <div class="col-md-12">
+                <div class="row bg-secondary">
+                    <div class="col-md-12">
+                        <h6><strong>2. DATOS PERSONALES</strong></h6>
+                    </div>
+                </div>
+                {{#if personalInformations}}
+                    <div class="row pt-2 pb-1">
+                            <div class="col-md-4">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>PRIMER APELLIDO</strong></p>
+                                    <p>{{associate.surname_1}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>SEGUNDO APELLIDO</strong></p>
+                                    <p>{{associate.surname_2}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>NOMBRES</strong></p>
+                                    <p>{{associate.names}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row pb-1 mt-2 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>T. identificación</strong></p>
+                                    <p>{{associate.type_identity}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>No. identificación</strong></p>
+                                    <p>{{associate.number_identity}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Fecha expedición</strong></p>
+                                    <p>{{personalInformations.d_expedition_date}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Fecha nacimiento</strong></p>
+                                    <p>{{personalInformations.birth_date}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row pb-1 mt-2 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Dpto. de expedición</strong></p>
+                                    <p>{{personalInformations.modelPersonalExpeditionDepartment.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Ciudad de expedición</strong></p>
+                                    <p>{{personalInformations.modelPersonalExpeditionCity.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Pais de nacimiento</strong></p>
+                                    <p>{{personalInformations.country_birth}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Dpto. de nacimiento</strong></p>
+                                    <p>{{personalInformations.modelPersonalBirthDepartment.name}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row pb-1 mt-2 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class=" bg-gris border border-dark"><strong>Ciudad de nacimiento</strong></p>
+                                    <p>{{personalInformations.modelPersonalBirthCity.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class=" bg-gris border border-dark"><strong>Estado civil</strong></p>
+                                    <p>{{personalInformations.civilStatu.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Sexo / Genero</strong></p>
+                                    <p>{{personalInformations.gender}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Cabeza de familia</strong></p>
+                                    <p>{{personalInformations.head_family}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row pb-1 mt-2 text-center">
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class=" bg-gris border border-dark"><strong>Pers. a cargo</strong></p>
+                                    <p>{{personalInformations.dependents}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class=" bg-gris border border-dark"><strong>Grupo ethnico</strong></p>
+                                    <p>{{personalInformations.modelEthnicGroup.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>estrato socioeconómico</strong></p>
+                                    <p>{{personalInformations.modelTypesStrata.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Nivel educativo</strong></p>
+                                    <p>{{personalInformations.modelEducationLevel.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Profesión</strong></p>
+                                    <p>{{personalInformations.modelTypesProfession.concept}}</p>
+                                </div>
+                            </div>
+                        </div>
+                {{else}}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p><strong>--- No existen datos registrados ---</strong></p>
+                        </div>
+                    </div>
+                {{/if}}
+                
+            </div>
+        </div>
+
+    <!--BLOQUE DE DATOS DE UBICACION-->
+        <div class="row mt-3 pb-2 text-center border border-dark" style="text-transform:uppercase;">
+            <div class="col-md-12">
+                <div class="row bg-secondary">
+                    <div class="col-md-12">
+                        <h6><strong>3. DATOS DE UBICACION</strong></h6>
+                    </div>
+                </div>
+                {{#if locationInformations}}
+                    {{#with locationInformations}}
+                        <div class="row pt-2">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Direccion de residencia</strong></p>
+                                    <p>{{residence_adress}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Municipio</strong></p>
+                                    <p>{{modelLocationCity.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Departamento</strong></p>
+                                    <p>{{modelLocationDepartment.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Pais</strong></p>
+                                    {{#if country}}
+                                        <p>COLOMBIA</p>
+                                    {{else}}
+                                        <p>---</p>
+                                    {{/if}}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 text-center mt-1">
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Numero celular</strong></p>
+                                    <p>{{number_phone}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Telefono fijo</strong></p>
+                                    {{#if number_tel}}
+                                        <p>{{number_tel}}</p>
+                                    {{else}}
+                                        <p>---</p>
+                                    {{/if}}
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Tipo de residencia</strong></p>
+                                    <p>{{modelTypeHousing.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Correo electronico</strong></p>
+                                    <p class="text-lowercase">{{email}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 text-center mt-1">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Dirrecion laboral</strong></p>
+                                    <p>{{adress_work}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Municipio</strong></p>
+                                    <p>{{modelLocationCityWork.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Departamento</strong></p>
+                                    <p>{{modelLocationDepartmentWork.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Pais</strong></p>
+                                    <p>{{country_work}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {{/with}}
+                {{else}}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p><strong>--- No existe informacion registrada ---</strong></p>
+                        </div>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!--BLOQUE DE ACTIVIDAD ECONOMICA-->
+        <div class="row mt-3 pb-2 text-center border border-dark" style="text-transform:uppercase;">
+            <div class="col-md-12">
+                <div class="row bg-secondary">
+                    <div class="col-md-12">
+                        <h6><strong>4. ACTIVIDAD ECONOMICA</strong></h6>
+                    </div>
+                </div>
+                {{#if economicActivity}}
+                    {{#with economicActivity}}
+                        <div class="row pt-2 pb-1">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Ocupacion actual</strong></p>
+                                    <p>{{modelTypeOccupation.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Actividad economica CIIU</strong></p>
+                                    <div class="row my-1">
+                                        <div class="col-sm-6">
+                                            <div class="p-0 mx-1 border border-dark">
+                                                <p class="p-0 m-0 border border-dark bg-gris">Primaria</p>
+                                                {{activity_primary}}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="p-0 mx-1 border border-dark">
+                                                <p class="p-0 m-0 border-dark border bg-gris">Secundaria</p>
+                                                {{#if activity_secondary}}
+                                                    <p>{{activity_secondary}}</p>
+                                                {{else}}
+                                                    <p class="p-0 m-0">---</p>
+                                                {{/if}}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Declara renta</strong></p>
+                                    <p>{{declare_income}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {{/with}}
+                {{else}}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p><strong>--- No existe informacion registrada ---</strong></p>
+                        </div>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!--BLOQUE DE INFORMACION DE LA EMPRESA O ESTBLECIMIENTO-->
+        <div class="row mt-3 pb-2 text-center border border-dark" style="text-transform:uppercase;">
+            <div class="col-md-12">
+                <div class="row bg-secondary">
+                    <div class="col-md-12">
+                        <h6><strong>5. INFORMACION DE LA EMPRESA O ESTABLECIMIENTO</strong></h6>
+                    </div>
+                </div>
+                {{#if jobInformations}}
+                    {{#with jobInformations}}
+                        <div class="row pt-2 pb-1">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Tipo de contrato</strong></p>
+                                    <p>{{modelTypeContract.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Nombre / Razon social</strong></p>
+                                    <p>{{modelBusiness.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Direccion</strong></p>
+                                    <p>{{adress}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Municipio</strong></p>
+                                    <p>{{modelJobCity.name}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 pb-1 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Fecha de vinculacion</strong></p>
+                                    <p>{{bonding_date}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Departamento</strong></p>
+                                    <p>{{modelJobDepartment.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Telefono</strong></p>
+                                    <p>{{phone}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Cargo que desempeña</strong></p>
+                                    <p>{{modelTypeJob.concept}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 pb-1 text-center">
+                            <div class="col-md-6">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Correo electronico laboral</strong></p>
+                                    <p class="text-lowercase">{{job_email}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Grupo</strong></p>
+                                    <p>{{job_group}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Rol</strong></p>
+                                    <p>{{modelTypeRole.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-2">
+                                <div class="item border border-dark">
+                                    <p class="border border-dark bg-gris"><strong>Sede</strong></p>
+                                    <p>{{modelHeadquarters.concept}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {{/with}}
+                {{else}}
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p><strong>--- No tiene informacion registrada ---</strong></p>
+                        </div>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+
+        <!--BLOQUE DEL CONYUGUE-->
+        <div class="row mt-3 pb-2 text-center border border-dark text-uppercase">
+            <div class="col-md-12">
+                <div class="row bg-secondary">
+                    <div class="col-md-12">
+                        <h6><strong>6. DATOS DEL CONYUGE / COMPAÑERO (A) PERMANENTE</strong></h6>
+                    </div>
+                </div>
+                {{#if conyugeInformations}}
+                    {{#with conyugeInformations}}
+                        <div class="row pt-2 pb-1">
+                            <div class="col-md-12">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Nombre completo</strong></p>
+                                    <p>{{names}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 pt-2 pb-1 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Tipo de identificación</strong></p>
+                                    <p>{{type_identity}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Numero de identificación</strong></p>
+                                    <p>{{number_identity}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Fecha de expedición</strong></p>
+                                    <p>{{d_expedition_date}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Ciudad de expedición</strong></p>
+                                    <p>{{modelConyugeExpeditionCity.name}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 pb-1 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Fecha de nacimiento</strong></p>
+                                    <p>{{birth_date}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Dpto. de expedición</strong></p>
+                                    <p>{{modelConyugeExpeditionDepartment.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Dirrecion residencial</strong></p>
+                                    <p>{{residence_adress}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Municipio</strong></p>
+                                    <p>{{modelConyugeCity.name}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 pb-1 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Departamento</strong></p>
+                                    <p>{{modelConyugeDepartment.name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Pais</strong></p>
+                                    <p>{{country}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Telefono</strong></p>
+                                    <p>{{number_tel}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Celular</strong></p>
+                                    <p>{{number_phone}}</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-2 pb-1 text-center">
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Ocupación actual</strong></p>
+                                    <p>{{modelTypeOccupation.concept}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Empresa donde trabaja</strong></p>
+                                    <p>{{business_name}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Cargo</strong></p>
+                                    <p>{{job_role}}</p>
+                                </div>
+                            </div>
+                            <div class="col-md-3">
+                                <div class="item border border-dark">
+                                    <p class="bg-gris border border-dark"><strong>Tipo de contrato</strong></p>
+                                    <p>{{modelTypeContract.concept}}</p>
+                                </div>
+                            </div>
+                        </div>
+                    {{/with}}
+                {{else}}
+                    <div class="row py-5">
+                        <div class="col-md-12">
+                            <p><strong>--- No existe informacion registrada ---</strong></p>
+                        </div>
+                    </div>
+                {{/if}}
+            </div>
+        </div>
+    </div>
+<div style='page-break-before: always;'></div>
+    <div class="container-fluid">
+        <!--BLOQUE DE REFERENCIAS-->
+        <div class="row pb-2 border border-dark text-uppercase">
+            <div class="col-md-12">
+                <div class="row bg-secondary text-center">
+                    <div class="col-md-12">
+                        <h6><strong>7. REFERENCIAS</strong></h6>
+                    </div>
+                </div>
+                <div class="row mt-2 text-center">
+                    <div class="col-md-12 ">
+                        <p class="bg-gris border border-dark"><strong>REFERENCIAS FAMILIARES</strong></p>
+                        <div class="row">
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Nombres y Apellidos</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Direccion</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Municipio</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Departamento</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Tel / Celular</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Parentesco</strong></p>
+                            </div>
+                        </div>
+                        {{#if referencesFamily}}
+                            {{#each referencesFamily}}
+                                <div class="row border-bottom border-dark">
+                                    <div class="col-md-2">
+                                        <p>{{names}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{residence_adress}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{modelReferencesCity.name}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{modelReferencesDepartment.name}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{number_phone}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{relationship}}</p>
+                                    </div>
+                                </div>
+                            {{/each}}
+                        {{else}}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>--- No existen referencias familiares ---</strong></p>
+                                </div>
+                            </div>
+                        {{/if}}
+                    </div>
+                </div>
+                <div class="row mt-4 text-center">
+                    <div class="col-md-12">
+                        <p class="bg-gris border border-dark"><strong>REFERENCIAS PERSONALES</strong></p>
+                        <div class="row">
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Nombres y Apellidos</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Direccion</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Municipio</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Departamento</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Tel / Celular</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Parentesco</strong></p>
+                            </div>
+                        </div>
+                        {{#if referencesPersonal}}
+                            {{#each referencesPersonal}}
+                                <div class="row border-bottom border-dark">
+                                    <div class="col-md-2">
+                                        <p>{{names}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{residence_adress}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{modelReferencesCity.name}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{modelReferencesDepartment.name}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{number_phone}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{relationship}}</p>
+                                    </div>
+                                </div>
+                            {{/each}}
+                        {{else}}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>--- No existen referencias personales ---</strong></p>
+                                </div>
+                            </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!--BLOQUE DE BENEFICIARIOS-->
+        <div class="row mt-3 pb-2 text-center border border-dark text-uppercase">
+            <div class="col-md-12">
+                <div class="row bg-secondary">
+                    <div class="col-md-12">
+                        <h6><strong>8. INFORMACION DE BENEFICIARIOS Y PERSONAS A CARGO</strong></h6>
+                    </div>
+                </div>
+                <div class="row">
+                    <div class="col-md-12">
+                        <p>
+                            <strong>
+                                Manifiesto, que es mi voluntad que de acuerdo con lo dispuesto en la ley, en caso de fallecimiento mis aportes y el
+                                auxilio del Fondo Mutual Por Despido que ampara los mismo, sean entregados a:
+                            </strong>
+                        </p>
+                    </div>
+                </div>
+                <div class="row border border-dark mx-1">
+                    <div class="col-md-12 m-0">
+                        <div class="row">
+                            <div class="col-md-4 py-2 border border-dark">
+                                <p><strong>Nombres y Apellidos</strong></p>
+                            </div>
+                            <div class="col-md-2 py-2 border border-dark">
+                                <p><strong>Tipo doc.</strong></p>
+                            </div>
+                            <div class="col-md-2 py-2 border border-dark">
+                                <p><strong>No. Identificacion</strong></p>
+                            </div>
+                            <div class="col-md-2 py-2 border border-dark">
+                                <p><strong>Parentesco</strong></p>
+                            </div>
+                            <div class="col-md-2 py-2 border border-dark">
+                                <p><strong>%</strong></p>
+                            </div>
+                        </div>
+                        {{#if dependentsInformations}}
+                            {{#each dependentsInformations}}
+                                <div class="row border-bottom border-dark">
+                                    <div class="col-md-4">
+                                        <p>{{names}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{type_identity}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{number_identity}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{relationship}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{porcentage}}</p>
+                                    </div>
+                                </div>
+                            {{/each}}
+                        {{else}}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>--- No existen beneficiarios registrados ---</strong></p>
+                                </div>
+                            </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="row mt-3 pb-2 border border-dark text-uppercase">
+            <div class="col-md-12">
+                <div class="row bg-secondary text-center">
+                    <div class="col-md-12">
+                        <h6><strong>9. DATOS FINANCIEROS</strong></h6>
+                    </div>
+                </div>
+                <!--INGRESOS MENSUALES-->
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="row mt-2">
+                            <div class="col-md-12 border border-dark bg-gris">
+                                <h6><strong>Ingresos mensuales</strong></h6>
+                            </div>
+                        </div>
+                        {{#if incomesInformations}}
+                            {{#with incomesInformations}}
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Fijo por actividad (Sueldo, Honorarios)</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney fixed_activity}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Negocios</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney business}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Pension</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney pension}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Arriendos</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney rents}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Otros</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney others}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Total de ingresos</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney total}}</p>
+                                    </div>
+                                </div>
+                            {{/with}}
+                        {{else}}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>--- No existen ingresos registrados</strong></p>
+                                </div>
+                            </div>
+                        {{/if}}
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="row mt-2">
+                            <div class="col-md-12 border border-dark bg-gris">
+                                <h6><strong>Egresos mensuales</strong></h6>
+                            </div>
+                        </div>
+                        {{#if expensesInformations}}
+                            {{#with expensesInformations}}
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Pago Arriendos, Credito Hipotecario</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney payments}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Gastos familiares</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney family_expenses}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Gastos personales</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney personal_expenses}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Obligaciones financieras</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney financial_obligations}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Otros gastos</strong></p>
+                                    </div>
+                                    <div class="col-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney other_expenses}}</p>
+                                    </div>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-9 border border-dark text-left">
+                                        <p class="align-middle"><strong>Total de egresos</strong></p>
+                                    </div>
+                                    <div class="col-md-3 border border-dark align-items-center">
+                                        <p class="align-middle">{{onMoney total}}</p>
+                                    </div>
+                                </div>
+                            {{/with}}
+                        {{else}}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>--- No existen egresos registrados</strong></p>
+                                </div>
+                            </div>
+                        {{/if}}
+                    </div>
+                </div>
+
+                <div class="row mt-2">
+                    <div class="col-md-12 px-2">
+                        <h6 class="border border-dark bg-gris"><strong>Descripcion del activo</strong></h6>
+                        <div class="row mb-1">
+                            <div class="col-md-3 border border-dark py-auto">
+                                <p><strong>Tipo de activo</strong></p>
+                            </div>
+                            <div class="col-md-5 border border-dark">
+                                <p><strong>Descripcion del activo</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Valor comercial</strong></p>
+                            </div>
+                            <div class="col-md-2 border border-dark">
+                                <p><strong>Hipoteca / Prenda</strong></p>
+                            </div>
+                        </div>
+                        {{#if assetsInformations}}
+                            {{#each assetsInformations}}
+                                <div class="row border-bottom border-dark">
+                                    <div class="col-md-3">
+                                        <p>{{type_asset}}</p>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <p>{{description}}</p>
+                                    </div>
+                                    <div class="col-md-2">
+                                        <p>{{onMoney commercial_value}}</p>
+                                    </div>
+                                    <div class="col-md-1">
+                                        <p>{{isMortgage}}</p>
+                                    </div>
+                                </div>
+                            {{/each}}
+                            
+                                <div class="row border-bottom border-dark">
+                                    <div class="col-md-8 text-right border-right border-dark">
+                                        <p><strong>Total activos</strong></p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <p>{{onMoney totalAssets}}</p>
+                                    </div>
+                                </div>
+                        {{else}}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>--- No existen descripciones registradas ---</strong></p>
+                                </div>
+                            </div>
+                        {{/if}}
+                    </div>
+                </div>
+                
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <h6 class="border border-dark bg-gris"><strong>Descripcion del pasivo</strong></h6>
+                        <div class="row mb-1">
+                            <div class="col-md-3 border border-dark">
+                                <p><strong>Deudas</strong></p>
+                            </div>
+                            <div class="col-md-3 border border-dark">
+                                <p><strong>Cantidad</strong></p>
+                            </div>
+                            <div class="col-md-3 border border-dark">
+                                <p><strong>Valor</strong></p>
+                            </div>
+                            <div class="col-md-3 border border-dark">
+                                <p><strong>Entidad</strong></p>
+                            </div>
+                        </div>
+                        {{#if passivesInformations}}
+                            {{#each passivesInformations}}
+                                <div class="row border-bottom border-dark">
+                                    <div class="col-md-3">
+                                        <p>{{debt}}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p>{{quantity}}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p>{{onMoney value_passive}}</p>
+                                    </div>
+                                    <div class="col-md-3">
+                                        <p>{{entity_passive}}</p>
+                                    </div>
+                                </div>
+                            {{/each}}
+                                <div class="row">
+                                    <div class="col-md-8 text-right border-right border-dark">
+                                        <p><strong>Total pasivo</strong></p>
+                                    </div>
+                                    <div class="col-md-4">
+                                        {{onMoney totalPassives}}
+                                    </div>
+                                </div>
+                        {{else}}
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>--- No existen descripciones registradas ---</strong></p>
+                                </div>
+                            </div>
+                        {{/if}}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="row mt-3  border border-dark text-uppercase">
+                <div class="col-md-12">
+                    <div class="row bg-secondary text-center">
+                        <div class="col-md-12">
+                            <h6><strong>10. OPERACIONES CON MONEDA EXTRANJERA</strong></h6>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <p>Realiza operaciones en moneda extranjera? 
+                                {{#if currencyOperations}}
+                                    <span> -SI- </span>
+                                {{else}}
+                                    <span> -NO- </span> 
+                                {{/if}}
+                                <br>
+                                <span class="m-auto"><strong>Tipo de operaciones</strong></span></p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-4 border border-dark bg-gris">
+                            <p>Relación de cuentas en moneda extranjera</p>
+                        </div>
+                        <div class="col-md-8 border border-dark">
+                            <div class="row">
+                                <div class="col-md-3 border border-dark bg-gris">
+                                    <p>Banco</p>
+                                </div>
+                                <div class="col-md-2 border border-dark bg-gris">
+                                    <p>Ciudad</p>
+                                </div>
+                                <div class="col-md-2 border border-dark bg-gris">
+                                    <p>Pais</p>
+                                </div>
+                                <div class="col-md-2 border border-dark bg-gris">
+                                    <p>Moneda</p>
+                                </div>
+                                <div class="col-md-3 border border-dark bg-gris">
+                                    <p>Numero de cuenta</p>
+                                </div>
+                            </div>
+                            {{#each currencyOperations}}
+                                <div class="row">
+                                    <div class="col-md-3 text-uppercase border border-bottom-0 border-dark">
+                                        <p>{{bank}}</p>
+                                    </div>
+                                    <div class="col-md-2 text-uppercase border border-bottom-0 border-dark">
+                                        <p>{{city}}</p>
+                                    </div>
+                                    <div class="col-md-2 text-uppercase border border-bottom-0 border-dark">
+                                        <p>{{country}}</p>
+                                    </div>
+                                    <div class="col-md-2 text-uppercase border border-bottom-0 border-dark">
+                                        <p>{{currency}}</p>
+                                    </div>
+                                    <div class="col-md-3 text-uppercase border border-bottom-0 border-dark">
+                                        <p>{{number_account}}</p>
+                                    </div>
+                                </div>
+                            {{/each}}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="row mt-3 border border-dark">
+                <div class="col-md-12">
+                    <div class="row bg-secondary text-center">
+                        <div class="col-md-12">
+                            <h6><strong>11. AUTORIZACION PARA CONSULTAS Y REPORTES CENTRALES DE RIESGO</strong></h6>
+                        </div>
+                    </div>
+                    <div class="row" style="font-size: 8pt;">
+                        <div class="col-md-12">
+                            <p class="text-justify">
+                                Con el diligenciamiento del presente formato, autorizo a COINTRAMIN a realizar las correspondientes consultas y reportes en las diferentes centrales de riesgo y listas restrictivas,
+                                dado cumplimiento a lo contemplado.<br>
+                                Declaro que la información que he suministrado es verídica y doy consentimiento expreso e irrevocable a COINTRAMIN, o a quien sea en el futuro al acreedor del crédito solicitado, 
+                                para: a) Consultar, en cualquier tiempo, en Datacredito, Cifin, o en cualquier otra central de información de riesgo, toda la información relevante para conocer mi desempeño como deudor. 
+                                mi capacidad de pago para valorar el riesgo futuro de concederme un crédito. b) reportar a Datacredito o cualquier otra central de información de riesgo, datos, tratados o sin tratar, 
+                                tanto sobre el incumplimiento si lo hubiere de mis obligaciones crediticias, o de mis deberes legales de contenido patrimonial, de tal forma que estas presenten una información veraz, pertinente, 
+                                completa actualizada y exacta de mi desempeño como deudor y codeudor después de haber cruzado y procesado diversos datos útiles para obtener información significativa. c) conservar, tanto en COINTRAMIN, 
+                                en Datacredito, o en cualquier otra central de información de riesgo, con las debidas actualizaciones y durante periodos necesarios señalados en sus reglamentos la información indicada en los literales b) y d) 
+                                de esta cláusula. d) suministrar a Datacredito o Cifin o a cualquier otro central de información de riesgo datos relativos a mis solicitudes de crédito así con otras atenientes a mis relaciones comerciales en mi calidad 
+                                de Titular de la información o Representante Legal del mismo, autorizo a COINTRAMIN a dar Tratamiento a mis datos personales, de acuerdo a la ley 1581 de 2012 y el decreto reglamentario 1377 de 2013 para:
+                                <ol>
+                                    <li>
+                                        el desarrollo de su objeto social y de la relación contractual que nos vincula, lo que supone el ejercicio de sus derechos y deberes dentro de los que están, sin limitarse a ellos, la atención de mis solicitudes, 
+                                        la generación de extractos, la realizaciones de actividades de cobranza, entre otros.
+                                    </li>
+                                    <li>
+                                        La administración de los productos o servicios comercializados a través de COINTRAMIN de los que soy titular.
+                                    </li>
+                                    <li>
+                                        La estructuración de ofertas comerciales y la remisión de información comercial sobre productos y/o servicios a través de los canales o medios que COINTRAMIN establezca para tal fin.
+                                    </li>
+                                    <li>
+                                        La adopción de medidas tendientes a la prevención de actividades ilícitas. Así mismo, COINTRAMIN podrá transferir mis datos personales a otros países, con el fin de posibilitar la realización de las finalidades previstas en la presente autorización.
+                                    </li>
+                                </ol>
+                            </p>
+                            <p class="text-justify">
+                                La presente autorización se hace extensiva a quien represente los derechos de COINTRAMIN, a quien esta contrate para el ejercicio de los mismos o a quien ésta ceda sus derechos, sus obligaciones o su posición 
+                                contractual a cualquier título, en relación con los productos o servicios de los que soy titular. Así mismo, a las entidades que forman parte del Estado Colombiano y que ejecuten vigilancia, control y protección 
+                                a los Ahorradores (SUPERSOLIDARIA, DIAN, FOGACOOP y quienes lleguen a ser delegados por el Gobierno Nacional) y a los terceros con quien COINTRAMIN establezca alianza comercial, a partir de las cuales se ofrezcan 
+                                productos o servicios que puedan ser de su interés de los Titulares de la información.
+                            </p>
+                            <p class="text-justify">
+                                Así mismo, en mi calidad de titular de la información o Representante Legal del mismo, autorizo de manera irrevocable a COINTRAMIN para que consulte, solicite, suministre, obtenga, 
+                                recolecte, compile, confirme, intercambie, modifique, emplee, analice, estudie, conserve, reciba y envíe toda la información que se refiere a mi comportamiento crediticio, financiero, 
+                                comercial, de servicio y lo proveniente de terceros países de la misma naturaleza a cualquier Operador de información debidamente constituido o entidad que maneje o administre base de 
+                                datos con fines similares a los tales Operadores, dentro y fuera del territorio nacional, de conformidad con lo establecido en el ordenamiento jurídico.
+                            </p>
+                            <p class="text-justify">
+                                Esta autorización implica que esos datos serán registrados con el objeto de suministrar información suficiente y adecuada al mercado sobre el estado de mis obligaciones crediticias, financieras, comerciales, 
+                                de servicio y la proveniente de terceros países de la misma naturaleza. En consecuencia, quienes tengan acceso a esos Operadores de información podrán conocer esa información de conformidad con la legislación 
+                                vigente. Además de los anteriores autorizo que mis datos se utilicen para:
+                                <ol>
+                                    <li>
+                                        Registro y uso interno de la base de datos de COINTRAMIN.
+                                    </li>
+                                    <li>
+                                        Convenios comerciales con entes que presten servicios a COINTRAMIN y al Asociado.
+                                    </li>
+                                    <li>
+                                        Procesos internos de los órganos de Administración, Control y Vigilancia y órganos auxiliares de COINTRAMIN.
+                                    </li>
+                                    <li>
+                                        Trámites financieros y contables de COINTRAMIN.
+                                    </li>
+                                    <li>
+                                        Información para todas las clases de procesos laborales que se lleven a cabo con los empleados de COINTRAMIN, así como de Seguridad y Salud en el trabajo.
+                                    </li>
+                                    <li>
+                                        Informacion concerniente al proceso de gestion contra el Lavado de Activos y Financiacionn del Terrorismo.
+                                    </li>
+                                    <li>
+                                        Trámites a realizar como empleadores, entes pagadores, empresas aseguradoras y cualquier otra persona Natural o jurídica que sea necesaria para garantizar la cartera de COINTRAMIN y los descuentos por libranza.
+                                    </li>
+
+                                </ol>
+                            </p>
+                            <p class="text-justify">
+                                Declaro que soy responsable de la veracidad de los datos suministrados. Así mismo autorizo a COINTRAMIN a efectuar sus procedimientos de notificación y comunicación a la última dirección de correspondencia y/o 
+                                correo electrónico que yo suministre. De igual manera autorizo expresamente que mis datos personales y/o información confidencial sean compartidas con las personas naturales y/o jurídicas que sean necesarias 
+                                para el cumplieminto de los fines expresados anteriormente.<br>
+                                Declaro que he sido informado de los derechos que me asisten como titular y de la identificación, dirección y teléfono del responsable del tratamiento de mis datos de conformidad con la Ley 1581 de 2021 y sus 
+                                Decretos reglamentarios.<br>
+                                Esta autorización se extiende de manera expresa al tratamiento y manejo de datos sensibles.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+<!--BLOQUE PARA DECLARACION DE CONDICION-->
+            <div class="row mt-3 border border-dark">
+                <div class="col-md-12">
+                    <div class="row bg-secondary text-cenert">
+                        <div class="col-md-12">
+                            <h6><strong>12. DECLARACION DE CONDICION DE PERSONA EXPUESTA POLITICAMENTE (PEP)</strong></h6>
+                        </div>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-md-8">
+                            <p><strong>* Por su cargo o actividad maneja recursos público?</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>SI  _____</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>NO  _____</strong></p>
+                        </div>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-md-8">
+                            <p><strong>* Por su actividad u oficio. goza usted de reconocimiento público general?</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>SI  _____</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>NO  _____</strong></p>
+                        </div>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-md-8">
+                            <p><strong>Por su cargo o actividad ejerce algún grado de poder público?</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>SI  _____</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>NO  _____</strong></p>
+                        </div>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-md-8">
+                            <p><strong>* Actualmente es una persona públicamente expuesta?</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>SI  _____</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>NO  _____</strong></p>
+                        </div>
+                    </div>
+                    <div class="row mt-2 align-items-end">
+                        <div class="col-md-8">
+                            <p><strong>* Si su respuesta fue afirmativa por favor indique la fecha de vinculación del cargo?</strong></p>
+                        </div>
+                        <div class="col-md-4 pt-3 pb-1">
+                            <div class="border-bottom border-dark w-75"></div>
+                        </div>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-md-8">
+                            <p><strong>* Durante los últimos 2 años ha sido considerado como una persona públicamente expuesta?</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>SI  _____</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>NO  _____</strong></p>
+                        </div>
+                    </div>
+                    <div class="row mt-2 align-items-end">
+                        <div class="col-md-8">
+                            <p><strong>* Si su respuesta fue afirmativa por favor indique la fecha de retiro?</strong></p>
+                        </div>
+                        <div class="col-md-4 pt-3 pb-1">
+                            <div class="border-bottom border-dark w-75"></div>
+                        </div>
+                    </div>
+                    <div class="row my-0">
+                        <div class="col-md-8">
+                            <p><strong>* Tiene algún vínculo familiar con una persona pública o políticamente expuesta?</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>SI  _____</strong></p>
+                        </div>
+                        <div class="col-md-2">
+                            <p><strong>NO  _____</strong></p>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-12">
+                            <div class="row">
+                                <div class="col-md-12">
+                                    <p><strong>* Si su respuesta fue afirmativa suministre la siguiente información</strong></p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <p><strong>&rarr; Padre _____</strong></p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p>Nombre completo <strong>______________________________________________</strong></p>
+                                </div>
+                                <div class="col-md-2">
+                                    <p><strong>&rarr; Padre _____</strong></p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p>Nombre completo <strong>______________________________________________</strong></p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <p><strong>&rarr; Hijo _____</strong></p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p>Nombre completo <strong>______________________________________________</strong></p>
+                                </div>
+                                <div class="col-md-2">
+                                    <p><strong>&rarr; Hijo _____</strong></p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p>Nombre completo <strong>______________________________________________</strong></p>
+                                </div>
+                            </div>
+                            <div class="row">
+                                <div class="col-md-2">
+                                    <p><strong>&rarr; Hermano _____</strong></p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p>Nombre completo <strong>______________________________________________</strong></p>
+                                </div>
+                                <div class="col-md-2">
+                                    <p><strong>&rarr; Hermano _____</strong></p>
+                                </div>
+                                <div class="col-md-4">
+                                    <p>Nombre completo <strong>______________________________________________</strong></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3 border border-dark">
+                <div class="col-md-12">
+                    <div class="row bg-secondary text-center">
+                        <div class="col-md-12">
+                            <h6><strong>13. DECLARACIÓN DE ORIGEN DE FONDOS</strong></h6>
+                        </div>
+                    </div>
+                    <div class="row" style="font-size: 9pt;">
+                        <div class="col-md-12">
+                            <p class="text-justify">
+                                Declaro que:
+                                <ol>
+                                    <li>
+                                        La información suministrada a COINTRAMIN es auténtica y veraz, por lo tanto lo autorizó para verificarla a través de los medios que considere conveniente, igualmente me obligo de manera irrevocable a actualizar 
+                                        anualmente los datos reportados en este formulario y los demás que COINTRAMIN considere del caso, sin perjuicio de mi obligación de informar, dentro de los ocho (8) días calendarios siguientes a la ocurrencia 
+                                        del hecho, cualquier cambio que se produzca en los mismos.
+                                    </li>
+                                    <li>
+                                        Que los recursos que entregue no son de ningún delito y que mis ingresos provienen de actividades lícitas y que me comprometo a suscribir y pagar los Aportes Sociales establecidos para el ingreso y anualmente 
+                                        a pagar los aportes sociales que establezcan los estatutos.
+                                    </li>
+                                    <li>
+                                        Que no permito que terceros efectúen depósitos en mis cuentas con fondos provenientes de actividades ilícitas, ni afectuare transacciones destinadas a cometerlos o en favor de delincuentes.
+                                    </li>
+                                    <li>
+                                        En caso de infringir lo anterior o por suministrar información falsa, errada o inexacta. autorizo saldar las cuentas y depósitos que mantenga en COINTRAMIN, sin que tal hecho genera responsabilidad para COINTRAMIN.
+                                    </li>
+                                    <li>
+                                        COINTRAMIN queda irrevocablemente autorizada para procesar, administrar. coleccionar, archivar, reportar, consultar o transmitir la información comercial y financiera que reciba u obre en su poder sobre él 
+                                        suscrito y para que recolecte o consulte a terceros información sobre mi comportamiento crediticio y, en general respecto del cumplimiento de cualquier obligación civil o natural a mi cargo: así mismo para 
+                                        reportar a terceros tales datos.
+                                    </li>
+                                    <li>
+                                        Certifico que he leído, entendido y aceptado el contrato y estoy de acuerdo con sus términos y condiciones; respondo por la veracidad de la información aqui suministrada y declaró que los recursos que he utilizado 
+                                        y utilizare en cada una de las transacciones que realice con COINTRAMIN, proviene de actividades lícitas.
+                                    </li>
+                                </ol>
+                            </p>
+                            <p class="mt-3">
+                                <strong>ESTOY INFORMADO DE MI OBLIGACIÓN DE ACTUALIZAR ANUALMENTE LA INFORMACIÓN QUE SOLICITE COINTRAMIN POR CADA PRODUCTO O SERVICIO QUE UTILICE</strong>
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3 text-uppercase">
+                <div class="col-md-12">
+                    <div class="row bg-secondary text-center">
+                        <div class="col-md-12">
+                            <h6><strong>14. ESPACIO RESERVADO PARA FIRMAS</strong></h6>
+                        </div>
+                    </div>
+                    <div class="row text-center mt-2 py-2">
+                        <div class="col-md-6 border border-dark" style="padding-top: 8%;">
+                            <p class="border-top border-secondary"><strong>Firma del asociado</strong></p>
+                        </div>
+                        <div class="offset-2 col-md-2 pt-5 border border-dark" style="padding-top: 8%;">
+                            
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3 border border-dark text-center text-uppercase">
+                <div class="col-md-12">
+                    <div class="row bg-secondary border border-dark">
+                        <div class="col-md-12">
+                            <h6><strong>15. ESPACIO RESERVADO PARA COINTRAMIN</strong></h6>
+                        </div>
+                    </div>
+                    <div class="row py-2">
+                        <div class="col-md-3">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Lugar</p>
+                                <p>{{location}}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Fecha</p>
+                                <p>{{dateCreated}}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Hora</p>
+                                <p>{{timeCreated}}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Nombre del / la responsable</p>
+                                <p>{{associate.onUser.surnames}} {{associate.onUser.names}}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Cargo</p>
+                                <p>{{associate.onUser.role}}</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="row py-2">
+                        <div class="col-md-6 pt-5">
+                            <div class="firma-employee">
+                                <p class="border-top border-secondary"><strong>Firma del empleado</strong></p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="row mt-3 border border-dark text-center text-uppercase">
+                <div class="col-md-12">
+                    <div class="row bg-secondary border border-dark">
+                        <div class="col-md-12">
+                            <h6><strong>16. VERIFICACION</strong></h6>
+                        </div>
+                    </div>
+                    <div class="row py-2">
+                        <div class="col-md-5">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Nombre del empleado de cointramin</p>
+                                <p>{{associate.onUser.names}} {{associate.onUser.surnames}}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Fecha</p>
+                                <p>{{dateCreated}}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-2">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Hora</p>
+                                <p>{{timeCreated}}</p>
+                            </div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="item border border-dark">
+                                <p class="bg-gris border border-dark">Responsable del registro</p>
+                                <p>{{associate.onUser.names}} {{associate.onUser.surnames}}</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+    </div>
+
+</body>
+</html>

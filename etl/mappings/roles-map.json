@@ -1,0 +1,12 @@
+{
+  "_comment": "Mapeo de users.role (string libre legacy) -> nombre de rol RBAC nuevo. Completar con los valores reales de producción (SELECT DISTINCT role FROM users;) antes de ejecutar el ETL. Cualquier valor no listado aquí cae al rol por defecto 'operator' y se reporta en etl/reports/users-unmapped-roles.csv.",
+  "map": {
+    "Administrador": "admin",
+    "admin": "admin",
+    "Operador": "operator",
+    "operador": "operator",
+    "Consulta": "viewer",
+    "consulta": "viewer"
+  },
+  "defaultRole": "operator"
+}
