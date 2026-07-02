@@ -25,4 +25,15 @@ export const envValidationSchema = Joi.object({
 
   ETL_SOURCE_B1_URL: Joi.string().allow('').optional(),
   ETL_SOURCE_B2_URL: Joi.string().allow('').optional(),
+
+  // Respaldo opcional de los PDF de afiliación en Supabase Storage.
+  REPORTS_STORAGE_ENABLED: Joi.boolean().default(false),
+  SUPABASE_URL: Joi.string()
+    .uri()
+    .when('REPORTS_STORAGE_ENABLED', { is: true, then: Joi.required() }),
+  SUPABASE_SERVICE_ROLE_KEY: Joi.string().when('REPORTS_STORAGE_ENABLED', {
+    is: true,
+    then: Joi.required(),
+  }),
+  SUPABASE_STORAGE_BUCKET: Joi.string().default('affiliation-reports'),
 });

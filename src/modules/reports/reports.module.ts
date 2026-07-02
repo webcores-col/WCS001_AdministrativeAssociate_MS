@@ -33,6 +33,7 @@ import { ReferenceInformation } from '../informations/entities/reference-informa
 import { User } from '../users/entities/user.entity';
 import { AssociateReportService } from './associate-report.service';
 import { PdfRendererService } from './pdf-renderer.service';
+import { ReportStorageService } from './report-storage.service';
 import { ReportsController } from './reports.controller';
 
 @Module({
@@ -70,6 +71,6 @@ import { ReportsController } from './reports.controller';
     ]),
   ],
   controllers: [ReportsController],
-  providers: [AssociateReportService, PdfRendererService],
+  providers: [AssociateReportService, PdfRendererService, ReportStorageService],
 })
 export class ReportsModule {}

@@ -88,9 +88,26 @@ JWT de acceso (15 min) + refresh token opaco rotativo (14 días). Reutilizar un 
 
 Roles seed: `admin` (todos los permisos), `operator` (gestión de asociados/pagarés/reportes), `viewer` (solo lectura). Ver `src/database/seeds/seed-rbac.ts`.
 
+### Gestión de usuarios: el arranque (bootstrap) y el día a día
+
+`POST /users/register` exige el permiso `users:write`, y ese permiso solo lo tiene alguien ya autenticado — es decir, **la API no puede crear su propio primer usuario**. Por eso `npm run seed` hace dos cosas distintas:
+
+1. `seedRbac` — siempre corre, crea/actualiza roles y permisos (`admin`/`operator`/`viewer`). Idempotente, seguro de repetir.
+2. `seedAdminUser` — inserta un usuario `admin` **directo por SQL** (sin pasar por guards), solo si `SEED_ADMIN_PASSWORD` está definida en el entorno y **solo si todavía no existe** un usuario `admin` (no lo toca ni resetea la contraseña si ya existe). Es el único punto de entrada al sistema en un entorno nuevo.
+
+A partir de ahí, el flujo es el normal: login como `admin` → `POST /users/register` para crear el resto de usuarios (por defecto quedan con rol `viewer` si no se especifica `roles: [...]` en el body — mínimo privilegio por diseño) → `PUT /users/:id/roles` para reasignar roles después.
+
+En **PDN**, el usuario `admin` seed es un usuario de arranque/*break-glass*, no una cuenta de uso diario: la mayoría de usuarios reales llegan por el ETL (`etl/02-users.ts`, mapeados por `etl/mappings/roles-map.json`), cada uno con su propio `username` — importa para la trazabilidad, ya que `associates.createdBy` guarda ese username y aparece en los reportes PDF. Buenas prácticas para el corte a PDN:
+
+- Pasar `SEED_ADMIN_PASSWORD` solo como variable de entorno puntual en el momento de correr `seed:prod` (nunca en un `.env` commiteado ni persistida después).
+- Justo después del primer login, cambiar esa contraseña (`POST /users/change-password`) o directamente dejar de usar la cuenta `admin` genérica para el trabajo diario una vez el ETL ya trajo los usuarios reales con su rol correspondiente.
+- Si se pierde la contraseña del seed y no hay ningún otro usuario con `users:write`, no hay recuperación por la API (`seedAdminUser` no resetea si el usuario ya existe) — el único camino es una intervención manual directa en la BD.
+
 ## Reportes PDF
 
 `src/modules/reports/templates/format-v3/format.hbs` es una copia **sin modificar el HTML** del formato legacy. Bootstrap 4.6.1 y el logo de COINTRAMIN se embeben localmente (ya no dependen de un CDN ni de Google Drive). El renderizado usa Puppeteer directo (reemplaza jsreport-chrome-pdf, mismo motor Chromium).
+
+Cada PDF generado se puede respaldar opcionalmente en Supabase Storage (`ReportStorageService`) — deshabilitado por defecto, no bloquea la respuesta al cliente si falla. Ver [`docs/GUIA_DESPLIEGUE_OPERACION.md#26-respaldo-de-reportes-pdf-en-supabase-storage-opcional`](docs/GUIA_DESPLIEGUE_OPERACION.md) para activarlo y el análisis de viabilidad/costo.
 
 ## Exportación de datos (export-data)
 
@@ -113,14 +130,27 @@ El mapeo de `role`/`permits` (strings libres legacy) a roles RBAC se configura e
 
 Reportes de conflictos/huérfanos (nunca versionados, `.gitignore`d): `etl/reports/*.csv`.
 
-### Runbook de corte a producción
+### Runbook de migración: DEV primero, PDN después
 
-1. Congelar escrituras en los backends legacy (ventana de mantenimiento).
-2. Ejecutar `npm run etl` contra un snapshot/réplica de las BD de producción.
-3. Revisar `etl/reports/*.csv` (conflictos de asociados, usuarios sin rol mapeado, filas huérfanas) con el equipo de negocio.
-4. Smoke test manual: generar el PDF de 2-3 asociados migrados y comparar visualmente contra el legacy; comparar el dataset de `export-data` (main-data/supplementary-data) contra el legacy para los mismos asociados.
+Las BD legacy de producción hoy viven en dos proveedores distintos (RDS y Render.com) — el ETL solo hace `SELECT` sobre ellas, nunca escribe, así que el riesgo de sobrecosto no es de "transferencia de datos" (el volumen de este dataset es pequeño, la factura de egress es centavos) sino de **aprovisionar infraestructura extra que se quede corriendo** (una réplica permanente, una instancia más grande "por si acaso"). La regla general: usar un rol de solo lectura sobre la instancia existente y una ventana corta, no escalar nada.
+
+**Fase A — Ensayo en DEV (repetible las veces que haga falta)**
+
+1. Crear un proyecto Supabase de **DEV** separado del de PDN (puede quedar en el plan Free — que se pause por inactividad no es un problema aquí, es justamente lo que evita que genere costo cuando no se está usando).
+2. Pedir al equipo de infraestructura un **usuario de solo lectura** (`GRANT SELECT` sobre los esquemas necesarios, no el usuario admin) tanto en la instancia RDS como en la de Render — evita tener que crear una réplica solo para el ETL y limita el blast radius si la credencial se filtra.
+3. `ETL_SOURCE_B1_URL` / `ETL_SOURCE_B2_URL` → esas credenciales de solo lectura contra las BD **de producción** (leer no rompe nada); `DATABASE_URL` → el proyecto Supabase de DEV.
+4. Correr `npm run etl` (idempotente, se puede repetir sin duplicar) las veces que haga falta hasta que `etl/reports/*.csv` quede limpio y `etl/mappings/roles-map.json` tenga los valores reales de producción — todo esto sin tocar el proyecto Supabase de PDN ni exigir nada extra de RDS/Render más allá de queries `SELECT` puntuales.
+5. Smoke test contra DEV: generar el PDF de 2-3 asociados migrados y comparar visualmente contra el legacy; comparar el dataset de `export-data` contra el legacy para los mismos asociados.
+
+**Fase B — Corte a PDN (una sola vez, cuando el backend unificado ya esté desplegado)**
+
+1. Proyecto Supabase de **PDN** ya creado en plan Pro (ver `docs/GUIA_DESPLIEGUE_OPERACION.md` §2.5) con migraciones (`migration:run:prod`) ya aplicadas sobre esquema vacío.
+2. Congelar escrituras en los backends legacy (ventana de mantenimiento corta — el ETL para este volumen de datos corre en minutos, no horas).
+3. `DATABASE_URL` → proyecto Supabase de PDN; mismas credenciales de solo lectura de la Fase A contra RDS/Render. Ejecutar `npm run etl` **una sola vez** contra la instancia primaria (no hace falta snapshot ni réplica: es una corrida corta y puntual con escrituras congeladas, el costo de CPU/IO extra en RDS/Render durante esa ventana es despreciable para este tamaño de dataset).
+4. Repetir la revisión de `etl/reports/*.csv` y el smoke test de la Fase A, ahora contra PDN.
 5. Apuntar el frontend a `/api/v1/*` (ver tabla de mapeo de rutas arriba).
-6. Rollback: las BD legacy quedan intactas durante todo el proceso (el ETL solo lee); si algo falla, el frontend puede volver a apuntar al backend anterior sin pérdida de datos.
+6. Rollback: las BD legacy (RDS/Render) quedan intactas durante todo el proceso; si algo falla, el frontend vuelve a apuntar al backend anterior sin pérdida de datos.
+7. Solo después de confirmar un ciclo de operación estable sobre el nuevo backend, decomisionar RDS y Render — ahí es donde se materializa el ahorro real (se deja de pagar por las dos instancias legacy), no antes.
 
 ## Testing
 

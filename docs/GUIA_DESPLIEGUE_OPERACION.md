@@ -22,6 +22,9 @@ La app valida su configuración al arrancar (`src/config/env.validation.ts`, Joi
 | `CORS_ORIGINS` | no | *(vacío = CORS deshabilitado)* | lista separada por comas de orígenes permitidos |
 | `THROTTLE_TTL_SECONDS` / `THROTTLE_LIMIT` | no | `60` / `100` | rate limit global por IP |
 | `CHROMIUM_PATH` | no | *(usa el Chromium bundle de Puppeteer)* | **en Docker debe ser `/usr/bin/chromium`** — ver §6 troubleshooting |
+| `REPORTS_STORAGE_ENABLED` | no | `false` | activa el respaldo de PDFs de afiliación en Supabase Storage — ver §2.6 |
+| `SUPABASE_URL` / `SUPABASE_SERVICE_ROLE_KEY` | solo si `REPORTS_STORAGE_ENABLED=true` | — | Service Role Key (no la `anon` key): sube archivos server-side, sin pasar por RLS |
+| `SUPABASE_STORAGE_BUCKET` | no | `affiliation-reports` | debe existir en el proyecto Supabase antes de habilitar el flag (ver §2.6) |
 
 Tres entornos típicos: `development` (local, `.env`), `staging`/`production` (secrets inyectados por el orquestador/plataforma, nunca por archivo `.env` commiteado). El `.env.example` documenta el set completo.
 
@@ -68,6 +71,36 @@ Si el proyecto viene de una migración de datos (ETL), seguir además el *runboo
 ### 2.4 Rollback
 
 Como las imágenes están versionadas por `sha` y las migraciones son aditivas (no se ejecuta `synchronize`), el rollback es: desplegar la imagen del `sha` anterior. Las migraciones de TypeORM tienen `down()` si hiciera falta revertir un cambio de esquema puntual (`npm run migration:revert`), pero en general no es necesario revertir esquema para volver a una versión de código anterior compatible.
+
+### 2.5 Usar Supabase como Postgres de producción
+
+Supabase es Postgres estándar gestionado — no requiere cambios de código, solo de configuración. Resuelve dos brechas que quedaban abiertas en este documento: backups automatizados (§7) y un destino de despliegue definido para la BD.
+
+1. Crear el proyecto en [supabase.com](https://supabase.com/dashboard), plan **Pro** (el plan Free pausa el proyecto tras 7 días de inactividad — inviable en producción).
+2. Tomar el **connection string directo** (Settings → Database → Connection string → modo *Session*, puerto `5432`), no el del *connection pooler* (puerto `6543`, PgBouncer en modo *transaction*). El pooler transaccional no soporta bien los prepared statements que usa TypeORM para migraciones; si más adelante se necesita pooling para escalar a múltiples instancias, usarlo solo para el pool de runtime de la app, nunca para `migration:run`.
+3. Configurar en el entorno de destino:
+   ```
+   DATABASE_URL=postgres://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres
+   DATABASE_SSL=true
+   ```
+4. Ejecutar las migraciones contra la BD nueva y, si es la primera vez, los seeds (mismos comandos de §2.2: `migration:run:prod`, luego `seed:prod`).
+5. Verificar con el smoke test de §2.3. El healthcheck (`GET /api/v1/health`) ya valida la conexión a Postgres, así que confirma la migración sin pasos adicionales.
+6. Activar **backups automáticos + PITR** desde el dashboard de Supabase (Settings → Database → Backups) — reemplaza el `pg_dump` manual descrito en §7.
+
+No migrar además la autenticación a Supabase Auth: el JWT propio (refresh rotativo con detección de robo + RBAC granular en `PermissionsGuard`) ya cubre las necesidades actuales y reescribirlo no aporta valor sin un requisito nuevo (social login, MFA, SSO). Tampoco exponer tablas vía la API REST/GraphQL autogenerada de Supabase (PostgREST) ni usar Row Level Security: la autorización de este sistema vive centralizada en NestJS (`@RequirePermissions()`) y duplicarla en RLS crearía dos fuentes de verdad para permisos.
+
+### 2.6 Respaldo de reportes PDF en Supabase Storage (opcional)
+
+`ReportStorageService` (`src/modules/reports/report-storage.service.ts`) sube una copia de cada PDF de afiliación generado a un bucket de Supabase Storage, en paralelo a la respuesta HTTP — es un respaldo *best-effort*: si la subida falla, solo se registra un log de error (`ReportStorageService`), nunca afecta la respuesta al cliente que ya se envió. Deshabilitado por defecto.
+
+**Viabilidad**: un PDF de afiliación representativo pesa ~185 KB. El plan Pro de Supabase incluye 100 GB de Storage en el mismo costo base (~US$25/mes) que ya cubre la BD — a ese tamaño equivale a **más de 500.000 reportes** antes de pagar overage (~US$0.021/GB/mes adicional). Para este volumen de datos (asociados de una cooperativa) es, en la práctica, capacidad prácticamente ilimitada sin costo incremental real, siempre que la BD ya esté en el plan Pro (ver §2.5) — el plan Free por sí solo (1 GB Storage) no es una opción viable para producción, no por el límite de Storage sino porque el proyecto completo se pausa tras 7 días de inactividad.
+
+Activación:
+1. En el dashboard de Supabase, crear el bucket (por defecto `affiliation-reports`) como **privado** (no público) — estos documentos contienen datos personales y financieros de los asociados.
+2. Generar una **Service Role Key** (Settings → API) — es la que bypassa RLS para subir archivos desde el backend; nunca usar la `anon` key para esto ni exponerla al frontend.
+3. Configurar `REPORTS_STORAGE_ENABLED=true`, `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` en el entorno.
+
+Los objetos se guardan como `<numberIdentity>/<timestamp>.pdf` (una copia por cada generación, no se sobrescriben). Si en el futuro se necesita servirlos de vuelta (por ejemplo, un endpoint "histórico de documentos" para el asociado), se generan URLs firmadas con el mismo cliente (`createSignedUrl`) — no implementado todavía porque no hay ese requisito hoy.
 
 ## 3. CI/CD — qué hace cada job
 
@@ -128,7 +161,7 @@ Hoy no hay un endpoint `/metrics` tipo Prometheus. Si el crecimiento del proyect
 
 ## 5. Gestión de secretos
 
-Nunca commitear `.env` con valores reales (ya está en `.gitignore`). Lo mínimo indispensable a tratar como secreto: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `DATABASE_URL` (contiene credenciales), `SEED_ADMIN_PASSWORD` (solo se usa una vez, no debe persistir en el historial de shell). En producción, inyectarlos vía el secret manager de la plataforma (AWS Secrets Manager/SSM Parameter Store, Kubernetes Secrets, variables protegidas de GitHub Actions para CI) en vez de archivos planos en el servidor.
+Nunca commitear `.env` con valores reales (ya está en `.gitignore`). Lo mínimo indispensable a tratar como secreto: `JWT_ACCESS_SECRET`, `JWT_REFRESH_SECRET`, `DATABASE_URL` (contiene credenciales), `SEED_ADMIN_PASSWORD` (solo se usa una vez, no debe persistir en el historial de shell), `SUPABASE_SERVICE_ROLE_KEY` si se activa el respaldo de reportes (§2.6) — bypassa RLS, equivale a acceso total al proyecto Supabase. En producción, inyectarlos vía el secret manager de la plataforma (AWS Secrets Manager/SSM Parameter Store, Kubernetes Secrets, variables protegidas de GitHub Actions para CI) en vez de archivos planos en el servidor.
 
 ## 6. Troubleshooting común
 
@@ -143,5 +176,6 @@ Nunca commitear `.env` con valores reales (ya está en `.gitignore`). Lo mínimo
 
 ## 7. Backups
 
-- **PostgreSQL**: usar el mecanismo de backup del proveedor gestionado (snapshots automáticos de RDS/Cloud SQL/etc.) o, si es autoadministrado, `pg_dump` programado con retención acorde a la política de la cooperativa. La ventana mínima recomendada: backups diarios + WAL/point-in-time recovery si el proveedor lo soporta, dado que este es el sistema de registro de asociados y aportes.
+- **PostgreSQL**: usar el mecanismo de backup del proveedor gestionado (snapshots automáticos de RDS/Cloud SQL/Supabase/etc. — ver §2.5 para el setup en Supabase, que incluye backups diarios + PITR en el plan Pro sin configuración adicional) o, si es autoadministrado, `pg_dump` programado con retención acorde a la política de la cooperativa. La ventana mínima recomendada: backups diarios + WAL/point-in-time recovery si el proveedor lo soporta, dado que este es el sistema de registro de asociados y aportes.
 - **Durante la migración desde los backends legacy**: las bases de datos legacy quedan intactas (el ETL solo lee), así que actúan como respaldo natural durante toda la ventana de transición — no se recomienda decomisionarlas hasta tener confirmado un ciclo completo de operación estable sobre el nuevo backend.
+- **Reportes PDF respaldados en Storage** (§2.6, si está activo): cubiertos por el mismo backup del proyecto Supabase; no requieren un mecanismo aparte.
