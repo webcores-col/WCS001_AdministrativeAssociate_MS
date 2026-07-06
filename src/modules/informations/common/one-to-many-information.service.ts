@@ -23,25 +23,33 @@ export class OneToManyInformationService<
 
   async add(numberIdentity: string, createdBy: string, payload: Partial<T>): Promise<T> {
     const associateId = await this.associatesService.resolveId(numberIdentity);
-    const created = this.repository.create({
-      ...payload,
-      associateId,
-      createdBy,
-    } as unknown as T);
-    const saved = await this.repository.save(created);
-    await this.associatesService.touchUpdateData(associateId);
-    return saved;
+
+    return this.repository.manager.transaction(async (manager) => {
+      const repo = manager.getRepository<T>(this.repository.target);
+      const created = repo.create({
+        ...payload,
+        associateId,
+        createdBy,
+      } as unknown as T);
+      const saved = await repo.save(created);
+      await this.associatesService.touchUpdateData(associateId, manager);
+      return saved;
+    });
   }
 
   async remove(numberIdentity: string, itemId: number): Promise<void> {
     const associateId = await this.associatesService.resolveId(numberIdentity);
-    const result = await this.repository.delete({
-      id: itemId,
-      associateId,
-    } as unknown as Parameters<typeof this.repository.delete>[0]);
-    if (!result.affected) {
-      throw new NotFoundException('No se encontró el registro para este asociado');
-    }
-    await this.associatesService.touchUpdateData(associateId);
+
+    await this.repository.manager.transaction(async (manager) => {
+      const repo = manager.getRepository<T>(this.repository.target);
+      const result = await repo.delete({
+        id: itemId,
+        associateId,
+      } as unknown as Parameters<typeof repo.delete>[0]);
+      if (!result.affected) {
+        throw new NotFoundException('No se encontró el registro para este asociado');
+      }
+      await this.associatesService.touchUpdateData(associateId, manager);
+    });
   }
 }

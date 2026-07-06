@@ -5,6 +5,8 @@ export interface AppConfig {
   database: {
     url: string;
     ssl: boolean;
+    poolMax: number;
+    statementTimeoutMs: number;
   };
   jwt: {
     accessSecret: string;
@@ -19,6 +21,12 @@ export interface AppConfig {
     loginLimit: number;
   };
   chromiumPath?: string;
+  reportsStorage: {
+    enabled: boolean;
+    supabaseUrl?: string;
+    supabaseServiceRoleKey?: string;
+    bucket: string;
+  };
 }
 
 export default (): AppConfig => ({
@@ -28,6 +36,8 @@ export default (): AppConfig => ({
   database: {
     url: process.env.DATABASE_URL as string,
     ssl: process.env.DATABASE_SSL === 'true',
+    poolMax: parseInt(process.env.DATABASE_POOL_MAX ?? '10', 10),
+    statementTimeoutMs: parseInt(process.env.DATABASE_STATEMENT_TIMEOUT_MS ?? '30000', 10),
   },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET as string,
@@ -45,4 +55,10 @@ export default (): AppConfig => ({
     loginLimit: parseInt(process.env.THROTTLE_LOGIN_LIMIT ?? '5', 10),
   },
   chromiumPath: process.env.CHROMIUM_PATH || undefined,
+  reportsStorage: {
+    enabled: process.env.REPORTS_STORAGE_ENABLED === 'true',
+    supabaseUrl: process.env.SUPABASE_URL || undefined,
+    supabaseServiceRoleKey: process.env.SUPABASE_SERVICE_ROLE_KEY || undefined,
+    bucket: process.env.SUPABASE_STORAGE_BUCKET || 'affiliation-reports',
+  },
 });

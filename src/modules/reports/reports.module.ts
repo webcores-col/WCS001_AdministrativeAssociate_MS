@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Associate } from '../associates/entities/associate.entity';
+import { CatalogsModule } from '../catalogs/catalogs.module';
 import {
   Business,
   CivilStatus,
@@ -33,10 +34,12 @@ import { ReferenceInformation } from '../informations/entities/reference-informa
 import { User } from '../users/entities/user.entity';
 import { AssociateReportService } from './associate-report.service';
 import { PdfRendererService } from './pdf-renderer.service';
+import { ReportStorageService } from './report-storage.service';
 import { ReportsController } from './reports.controller';
 
 @Module({
   imports: [
+    CatalogsModule,
     TypeOrmModule.forFeature([
       Associate,
       User,
@@ -70,6 +73,6 @@ import { ReportsController } from './reports.controller';
     ]),
   ],
   controllers: [ReportsController],
-  providers: [AssociateReportService, PdfRendererService],
+  providers: [AssociateReportService, PdfRendererService, ReportStorageService],
 })
 export class ReportsModule {}

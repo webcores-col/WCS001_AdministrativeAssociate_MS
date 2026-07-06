@@ -98,4 +98,33 @@ describe('Associates (e2e)', () => {
       .set(auth());
     expect(orphanInfo.status).toBe(404); // el asociado ya no existe -> resolveId falla antes de buscar
   });
+
+  it('list/full sin query params conserva el comportamiento actual (sin header de total)', async () => {
+    const res = await request(app.getHttpServer()).get('/api/v1/associates/list/full').set(auth());
+    expect(res.status).toBe(200);
+    expect(Array.isArray(res.body.dataset)).toBe(true);
+    expect(res.headers['x-total-count']).toBeUndefined();
+  });
+
+  it('list/full con page/limit pagina y expone X-Total-Count', async () => {
+    for (const suffix of ['004', '005', '006']) {
+      await request(app.getHttpServer())
+        .post('/api/v1/associates/add')
+        .set(auth())
+        .send({
+          numberIdentity: `E2E-PAG-${suffix}`,
+          typeIdentity: 'C',
+          names: 'Pag',
+          surname1: 'Test',
+        });
+    }
+
+    const res = await request(app.getHttpServer())
+      .get('/api/v1/associates/list/full?page=1&limit=2')
+      .set(auth());
+    expect(res.status).toBe(200);
+    expect(res.body.dataset.length).toBe(2);
+    expect(res.headers['x-total-count']).toBeDefined();
+    expect(Number(res.headers['x-total-count'])).toBeGreaterThanOrEqual(3);
+  });
 });

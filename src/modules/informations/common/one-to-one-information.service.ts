@@ -18,25 +18,29 @@ export class OneToOneInformationService<
 
   async upsert(numberIdentity: string, createdBy: string, payload: Partial<T>): Promise<T> {
     const associateId = await this.associatesService.resolveId(numberIdentity);
-    const existing = await this.repository.findOne({
-      where: { associateId } as unknown as Parameters<typeof this.repository.findOne>[0]['where'],
-    });
 
-    if (existing) {
-      Object.assign(existing, payload);
-      const saved = await this.repository.save(existing);
-      await this.associatesService.touchUpdateData(associateId);
+    return this.repository.manager.transaction(async (manager) => {
+      const repo = manager.getRepository<T>(this.repository.target);
+      const existing = await repo.findOne({
+        where: { associateId } as unknown as Parameters<typeof repo.findOne>[0]['where'],
+      });
+
+      if (existing) {
+        Object.assign(existing, payload);
+        const saved = await repo.save(existing);
+        await this.associatesService.touchUpdateData(associateId, manager);
+        return saved;
+      }
+
+      const created = repo.create({
+        ...payload,
+        associateId,
+        createdBy,
+      } as unknown as T);
+      const saved = await repo.save(created);
+      await this.associatesService.touchUpdateData(associateId, manager);
       return saved;
-    }
-
-    const created = this.repository.create({
-      ...payload,
-      associateId,
-      createdBy,
-    } as unknown as T);
-    const saved = await this.repository.save(created);
-    await this.associatesService.touchUpdateData(associateId);
-    return saved;
+    });
   }
 
   async get(numberIdentity: string): Promise<T> {

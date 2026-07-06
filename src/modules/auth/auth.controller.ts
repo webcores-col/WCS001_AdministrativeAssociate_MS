@@ -16,7 +16,12 @@ export class AuthController {
   ) {}
 
   @Public()
-  @Throttle({ default: { limit: 5, ttl: 60_000 } })
+  @Throttle({
+    default: {
+      limit: () => parseInt(process.env.THROTTLE_LOGIN_LIMIT ?? '5', 10),
+      ttl: () => parseInt(process.env.THROTTLE_TTL_SECONDS ?? '60', 10) * 1000,
+    },
+  })
   @Post('login')
   async login(@Body() dto: LoginDto, @Headers('user-agent') userAgent: string, @Ip() ip: string) {
     const user = await this.authService.validateCredentials(dto.username, dto.password);

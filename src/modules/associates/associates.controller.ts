@@ -1,7 +1,9 @@
-import { Body, Controller, Delete, Get, Param, Post, Put } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Put, Query, Res } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { AuthenticatedUser, CurrentUser } from '../../common/decorators/current-user.decorator';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { AssociatesService } from './associates.service';
 import { CreateAssociateDto } from './dto/create-associate.dto';
 import { UpdateAssociateDto } from './dto/update-associate.dto';
@@ -28,8 +30,14 @@ export class AssociatesController {
 
   @Get('list/full')
   @RequirePermissions('associates:read')
-  async listFull() {
-    return this.associatesService.listFull();
+  async listFull(@Query() query: PaginationQueryDto, @Res({ passthrough: true }) res: Response) {
+    const pagination =
+      query.page !== undefined || query.limit !== undefined
+        ? { page: query.page ?? 1, limit: query.limit ?? 50 }
+        : undefined;
+    const { data, total } = await this.associatesService.listFull(pagination);
+    if (pagination) res.setHeader('X-Total-Count', String(total));
+    return data;
   }
 
   @Get('list/:numberIdentity')

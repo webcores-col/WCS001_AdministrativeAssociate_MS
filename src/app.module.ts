@@ -63,6 +63,12 @@ import { UsersModule } from './modules/users/users.module';
         autoLoadEntities: true,
         synchronize: false,
         namingStrategy: undefined,
+        extra: {
+          max: config.get<number>('database.poolMax'),
+          connectionTimeoutMillis: 10_000,
+          idleTimeoutMillis: 30_000,
+          statement_timeout: config.get<number>('database.statementTimeoutMs'),
+        },
       }),
     }),
     ThrottlerModule.forRootAsync({

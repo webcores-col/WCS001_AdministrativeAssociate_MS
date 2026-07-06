@@ -16,18 +16,31 @@ async function bootstrap(): Promise<void> {
   app.useLogger(app.get(Logger));
   app.use(helmet());
 
+  // Sin esto, onModuleDestroy (p.ej. el cierre de Chromium en PdfRendererService)
+  // nunca se dispara en SIGTERM — crítico en plataformas que apagan instancias
+  // al escalar a cero (Cloud Run).
+  app.enableShutdownHooks();
+
   const corsOrigins = config.get<string[]>('corsOrigins') ?? [];
   app.enableCors({
     origin: corsOrigins.length > 0 ? corsOrigins : false,
     methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
     allowedHeaders: ['Content-Type', 'Authorization', 'x-request-id'],
+    exposedHeaders: ['x-request-id', 'X-Total-Count'],
   });
 
   app.setGlobalPrefix('api');
   app.enableVersioning({ type: VersioningType.URI, defaultVersion: '1' });
 
   app.useGlobalPipes(
-    new ValidationPipe({ whitelist: true, transform: true, forbidNonWhitelisted: false }),
+    new ValidationPipe({
+      whitelist: true,
+      transform: true,
+      // No se activa forbidNonWhitelisted: el frontend legacy puede enviar
+      // campos extra en el body; whitelist ya elimina el riesgo de
+      // mass-assignment sin romper esos requests.
+      forbidNonWhitelisted: false,
+    }),
   );
   app.useGlobalFilters(new AllExceptionsFilter());
   app.useGlobalInterceptors(

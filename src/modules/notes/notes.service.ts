@@ -1,9 +1,12 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { IsNull, Repository } from 'typeorm';
+import { IsNull, QueryFailedError, Repository } from 'typeorm';
 import { AssociatesService } from '../associates/associates.service';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { Note } from './entities/note.entity';
+
+const PG_UNIQUE_VIOLATION = '23505';
+const DUPLICATE_NOTE_MESSAGE = 'Ya existe un pagaré registrado con esta información';
 
 @Injectable()
 export class NotesService {
@@ -30,7 +33,7 @@ export class NotesService {
       },
     });
     if (duplicate) {
-      throw new ConflictException('Ya existe un pagaré registrado con esta información');
+      throw new ConflictException(DUPLICATE_NOTE_MESSAGE);
     }
 
     const note = this.notes.create({
@@ -39,14 +42,43 @@ export class NotesService {
       codeudor1Id,
       codeudor2Id,
     });
-    return this.notes.save(note);
+    try {
+      return await this.notes.save(note);
+    } catch (err) {
+      // Cierra la ventana entre el check de arriba y el save (dos requests
+      // concurrentes): el unique index de BD es la fuente de verdad final.
+      const code = (err as QueryFailedError & { driverError?: { code?: string } }).driverError
+        ?.code;
+      if (err instanceof QueryFailedError && code === PG_UNIQUE_VIOLATION) {
+        throw new ConflictException(DUPLICATE_NOTE_MESSAGE);
+      }
+      throw err;
+    }
   }
 
-  async listAll(): Promise<Note[]> {
-    return this.notes.find({
+  /**
+   * Sin `pagination`, conserva el comportamiento actual (todas las filas,
+   * sin total). Con `pagination`, aplica skip/take y devuelve el total para
+   * que el controlador lo exponga en el header X-Total-Count.
+   */
+  async listAll(pagination?: { page: number; limit: number }): Promise<{
+    data: Note[];
+    total?: number;
+  }> {
+    const baseOptions = {
       relations: ['associate', 'typeNoteRef', 'codeudor1', 'codeudor2'],
-      order: { createdAt: 'DESC' },
+      order: { createdAt: 'DESC' as const },
+    };
+    if (!pagination) {
+      const data = await this.notes.find(baseOptions);
+      return { data };
+    }
+    const [data, total] = await this.notes.findAndCount({
+      ...baseOptions,
+      skip: (pagination.page - 1) * pagination.limit,
+      take: pagination.limit,
     });
+    return { data, total };
   }
 
   async listByAssociate(numberIdentity: string): Promise<Note[]> {

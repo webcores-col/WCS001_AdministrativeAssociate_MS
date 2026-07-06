@@ -1,6 +1,7 @@
 import { Module, Type } from '@nestjs/common';
 import { getRepositoryToken, TypeOrmModule } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+import { CatalogCacheService } from './common/catalog-cache.service';
 import { CatalogService } from './common/catalog.service';
 import { createCatalogController } from './common/create-catalog-controller';
 import {
@@ -82,8 +83,9 @@ const catalogControllers: Type<unknown>[] = CATALOGS.map((c) =>
 
 const catalogProviders = CATALOGS.map((c) => ({
   provide: serviceTokenFor(c.routePath),
-  inject: [getRepositoryToken(c.entity)],
-  useFactory: (repo: Repository<any>) => new CatalogService(repo, c.labelField, c.codeIsNumeric),
+  inject: [getRepositoryToken(c.entity), CatalogCacheService],
+  useFactory: (repo: Repository<any>, cache: CatalogCacheService) =>
+    new CatalogService(repo, c.labelField, c.codeIsNumeric, cache),
 }));
 
 function serviceTokenFor(routePath: string): string {
@@ -93,6 +95,7 @@ function serviceTokenFor(routePath: string): string {
 @Module({
   imports: [TypeOrmModule.forFeature([...CATALOGS.map((c) => c.entity), Department, Location])],
   controllers: [...catalogControllers, GeolocationController],
-  providers: [...catalogProviders],
+  providers: [CatalogCacheService, ...catalogProviders],
+  exports: [CatalogCacheService],
 })
 export class CatalogsModule {}
