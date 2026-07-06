@@ -1,6 +1,18 @@
-import { Body, Controller, Delete, Get, Param, ParseIntPipe, Post } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  ParseIntPipe,
+  Post,
+  Query,
+  Res,
+} from '@nestjs/common';
 import { ApiBearerAuth, ApiTags } from '@nestjs/swagger';
+import type { Response } from 'express';
 import { RequirePermissions } from '../../common/decorators/permissions.decorator';
+import { PaginationQueryDto } from '../../common/dto/pagination-query.dto';
 import { CreateNoteDto } from './dto/create-note.dto';
 import { NotesService } from './notes.service';
 
@@ -19,8 +31,14 @@ export class NotesController {
 
   @Get('list')
   @RequirePermissions('notes:read')
-  async listAll() {
-    return this.notesService.listAll();
+  async listAll(@Query() query: PaginationQueryDto, @Res({ passthrough: true }) res: Response) {
+    const pagination =
+      query.page !== undefined || query.limit !== undefined
+        ? { page: query.page ?? 1, limit: query.limit ?? 50 }
+        : undefined;
+    const { data, total } = await this.notesService.listAll(pagination);
+    if (pagination) res.setHeader('X-Total-Count', String(total));
+    return data;
   }
 
   @Get('list/:numberIdentity')

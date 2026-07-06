@@ -2,6 +2,7 @@ import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
 import { Associate } from '../associates/entities/associate.entity';
+import { CatalogCacheService } from '../catalogs/common/catalog-cache.service';
 import {
   Business,
   CivilStatus,
@@ -88,6 +89,7 @@ export class AssociateReportService {
     @InjectRepository(TypeRole) private readonly typeRoles: Repository<TypeRole>,
     @InjectRepository(Headquarters) private readonly headquartersRepo: Repository<Headquarters>,
     @InjectRepository(TypeOccupation) private readonly typeOccupations: Repository<TypeOccupation>,
+    private readonly catalogCache: CatalogCacheService,
   ) {}
 
   async buildDocumentData(
@@ -411,15 +413,11 @@ export class AssociateReportService {
     );
   }
 
-  private async lookupLabel<T extends { code: string | number }>(
+  private lookupLabel<T extends { code: string | number }>(
     repository: Repository<T>,
     code: string | number | null | undefined,
     field: 'name' | 'concept',
   ): Promise<string | null> {
-    if (code === null || code === undefined || code === '') return null;
-    const row = await repository.findOne({
-      where: { code } as unknown as Parameters<typeof repository.findOne>[0]['where'],
-    });
-    return row ? ((row as unknown as Record<string, string>)[field] ?? null) : null;
+    return this.catalogCache.getLabel(repository as Repository<any>, code, field);
   }
 }

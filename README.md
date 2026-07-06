@@ -175,3 +175,5 @@ La imagen de producción instala Chromium vía `apt` (Debian slim) — no requie
 ## CI/CD
 
 `.github/workflows/ci.yml`: lint + format check + typecheck → tests (unit + e2e contra un servicio Postgres) → build → imagen Docker publicada en GHCR (`ghcr.io/<owner>/wcs001-administrativeassociate-ms`) en pushes a `main`.
+
+Si el repositorio tiene configuradas las variables de GCP (`GCP_PROJECT_ID` y afines), el pipeline continúa con un despliegue automático a **Google Cloud Run**: migraciones como Cloud Run Job → deploy de la API por `sha` → smoke test → rollback automático si falla. Ver [`docs/GUIA_DESPLIEGUE_OPERACION.md#27-despliegue-automático-en-cloud-run-proceso-recomendado`](docs/GUIA_DESPLIEGUE_OPERACION.md) para el detalle completo, el costo estimado (~US$25/mes o US$0 en la variante de costo cero) y cómo configurarlo. Si esas variables no están presentes, el pipeline se comporta exactamente igual que antes (solo publica en GHCR).

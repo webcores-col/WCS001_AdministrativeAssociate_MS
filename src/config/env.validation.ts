@@ -9,6 +9,8 @@ export const envValidationSchema = Joi.object({
     .uri({ scheme: ['postgres', 'postgresql'] })
     .required(),
   DATABASE_SSL: Joi.boolean().default(false),
+  DATABASE_POOL_MAX: Joi.number().default(10),
+  DATABASE_STATEMENT_TIMEOUT_MS: Joi.number().default(30000),
 
   JWT_ACCESS_SECRET: Joi.string().min(16).required(),
   JWT_ACCESS_TTL: Joi.string().default('15m'),
@@ -28,12 +30,15 @@ export const envValidationSchema = Joi.object({
 
   // Respaldo opcional de los PDF de afiliación en Supabase Storage.
   REPORTS_STORAGE_ENABLED: Joi.boolean().default(false),
-  SUPABASE_URL: Joi.string()
-    .uri()
-    .when('REPORTS_STORAGE_ENABLED', { is: true, then: Joi.required() }),
+  SUPABASE_URL: Joi.string().when('REPORTS_STORAGE_ENABLED', {
+    is: true,
+    then: Joi.string().uri().required(),
+    otherwise: Joi.string().allow('').optional(),
+  }),
   SUPABASE_SERVICE_ROLE_KEY: Joi.string().when('REPORTS_STORAGE_ENABLED', {
     is: true,
-    then: Joi.required(),
+    then: Joi.string().required(),
+    otherwise: Joi.string().allow('').optional(),
   }),
   SUPABASE_STORAGE_BUCKET: Joi.string().default('affiliation-reports'),
 });

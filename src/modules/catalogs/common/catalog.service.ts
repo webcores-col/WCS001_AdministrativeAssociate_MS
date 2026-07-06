@@ -1,5 +1,6 @@
 import { ConflictException, NotFoundException } from '@nestjs/common';
 import { ObjectLiteral, Repository } from 'typeorm';
+import { CatalogCacheService } from './catalog-cache.service';
 
 export type CatalogRow = ObjectLiteral & { code: string | number };
 
@@ -12,6 +13,7 @@ export class CatalogService<T extends CatalogRow> {
     private readonly repository: Repository<T>,
     private readonly labelField: 'name' | 'concept',
     private readonly codeIsNumeric: boolean,
+    private readonly cache?: CatalogCacheService,
   ) {}
 
   private castCode(code: string): string | number {
@@ -45,7 +47,9 @@ export class CatalogService<T extends CatalogRow> {
       code: castedCode,
       [this.labelField]: label,
     } as unknown as T);
-    return this.repository.save(entity);
+    const saved = await this.repository.save(entity);
+    this.cache?.invalidate(this.repository.metadata.tableName);
+    return saved;
   }
 
   async remove(code: string): Promise<void> {
@@ -55,5 +59,6 @@ export class CatalogService<T extends CatalogRow> {
     if (!result.affected) {
       throw new NotFoundException('No existe el registro de catálogo especificado');
     }
+    this.cache?.invalidate(this.repository.metadata.tableName);
   }
 }

@@ -1,6 +1,7 @@
 import { Module } from '@nestjs/common';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { Associate } from '../associates/entities/associate.entity';
+import { CatalogsModule } from '../catalogs/catalogs.module';
 import {
   Business,
   CivilStatus,
@@ -38,6 +39,7 @@ import { ReportsController } from './reports.controller';
 
 @Module({
   imports: [
+    CatalogsModule,
     TypeOrmModule.forFeature([
       Associate,
       User,

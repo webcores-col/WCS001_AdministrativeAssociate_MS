@@ -5,6 +5,8 @@ export interface AppConfig {
   database: {
     url: string;
     ssl: boolean;
+    poolMax: number;
+    statementTimeoutMs: number;
   };
   jwt: {
     accessSecret: string;
@@ -34,6 +36,8 @@ export default (): AppConfig => ({
   database: {
     url: process.env.DATABASE_URL as string,
     ssl: process.env.DATABASE_SSL === 'true',
+    poolMax: parseInt(process.env.DATABASE_POOL_MAX ?? '10', 10),
+    statementTimeoutMs: parseInt(process.env.DATABASE_STATEMENT_TIMEOUT_MS ?? '30000', 10),
   },
   jwt: {
     accessSecret: process.env.JWT_ACCESS_SECRET as string,

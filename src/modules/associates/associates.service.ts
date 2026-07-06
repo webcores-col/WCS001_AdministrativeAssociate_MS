@@ -1,6 +1,6 @@
 import { ConflictException, Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { EntityManager, Repository } from 'typeorm';
 import { Contribution } from '../informations/entities/contribution.entity';
 import { Associate } from './entities/associate.entity';
 import { CreateAssociateDto } from './dto/create-associate.dto';
@@ -58,8 +58,25 @@ export class AssociatesService {
     });
   }
 
-  async listFull(): Promise<Associate[]> {
-    return this.associates.find({ order: { updatedAt: 'DESC' } });
+  /**
+   * Sin `pagination`, conserva el comportamiento actual (todas las filas,
+   * sin total). Con `pagination`, aplica skip/take y devuelve el total para
+   * que el controlador lo exponga en el header X-Total-Count.
+   */
+  async listFull(pagination?: { page: number; limit: number }): Promise<{
+    data: Associate[];
+    total?: number;
+  }> {
+    if (!pagination) {
+      const data = await this.associates.find({ order: { updatedAt: 'DESC' } });
+      return { data };
+    }
+    const [data, total] = await this.associates.findAndCount({
+      order: { updatedAt: 'DESC' },
+      skip: (pagination.page - 1) * pagination.limit,
+      take: pagination.limit,
+    });
+    return { data, total };
   }
 
   async findByNumberIdentity(numberIdentity: string): Promise<Associate> {
@@ -84,9 +101,15 @@ export class AssociatesService {
     return this.associates.save(associate);
   }
 
-  /** Marca el expediente como actualizado (usado por exportData y por las secciones de informations). */
-  async touchUpdateData(associateId: number): Promise<void> {
-    await this.associates.update({ id: associateId }, { updateData: new Date() });
+  /**
+   * Marca el expediente como actualizado (usado por exportData y por las
+   * secciones de informations). Acepta un EntityManager opcional para que
+   * los llamadores dentro de una transacción (upsert/add/remove de
+   * informations) puedan incluir este update en la misma unidad atómica.
+   */
+  async touchUpdateData(associateId: number, manager?: EntityManager): Promise<void> {
+    const repo = manager ? manager.getRepository(Associate) : this.associates;
+    await repo.update({ id: associateId }, { updateData: new Date() });
   }
 
   /**
